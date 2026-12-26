@@ -3,7 +3,7 @@
 Website for K Group Kenya and its brands: KachSound Media, KBR Radio, KBR TV, Breakout Events,
 Breakout Bible Fellowship, KBR Academy, Links Auto Motors and COVNT.
 
-DJ KACH has a separate website: https://dj-kach.netlify.app/
+DJ KACH has a separate website: https://djkach.vercel.app/
 
 ## Stack
 
