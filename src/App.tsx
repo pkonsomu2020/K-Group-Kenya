@@ -5,16 +5,8 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route, useLocation } from "react-router-dom";
 import Index from "./pages/Index";
-const Events = lazy(() => import("./pages/Events"));
-const Services = lazy(() => import("./pages/Services"));
-const AudioMixes = lazy(() => import("./pages/AudioMixes"));
-const VideoMixes = lazy(() => import("./pages/VideoMixes"));
-const Gallery = lazy(() => import("./pages/Gallery"));
 const Contacts = lazy(() => import("./pages/Contacts"));
 const NotFound = lazy(() => import("./pages/NotFound"));
-const PrivacyPolicy = lazy(() => import("./pages/PrivacyPolicy"));
-const TermsOfService = lazy(() => import("./pages/TermsOfService"));
-const BookingTerms = lazy(() => import("./pages/BookingTerms"));
 const KachSoundMedia = lazy(() => import("./pages/KachSoundMedia"));
 const LinksAutoMotors = lazy(() => import("./pages/LinksAutoMotors"));
 const BreakoutEvents = lazy(() => import("./pages/BreakoutEvents"));
@@ -28,7 +20,6 @@ const About = lazy(() => import("./pages/About"));
 const Team = lazy(() => import("./pages/Team"));
 const CSR = lazy(() => import("./pages/CSR"));
 const COVNT = lazy(() => import("./pages/COVNT"));
-const DJKachMinistries = lazy(() => import("./pages/DJKachMinistries"));
 
 const queryClient = new QueryClient();
 
@@ -79,19 +70,10 @@ const App = () => {
               <Route path="/kbr-academy" element={<KBRAcademy />} />
               <Route path="/kbr-tv" element={<KBRTV />} />
               <Route path="/breakout-bible-fellowship" element={<BreakoutBibleFellowship />} />
-              <Route path="/events" element={<Events />} />
-              <Route path="/services" element={<Services />} />
-              <Route path="/audio-mixes" element={<AudioMixes />} />
-              <Route path="/video-mixes" element={<VideoMixes />} />
-              <Route path="/gallery" element={<Gallery />} />
               <Route path="/contacts" element={<Contacts />} />
-              <Route path="/privacy-policy" element={<PrivacyPolicy />} />
-              <Route path="/terms-of-service" element={<TermsOfService />} />
-              <Route path="/booking-terms" element={<BookingTerms />} />
               <Route path="/team" element={<Team />} />
               <Route path="/csr" element={<CSR />} />
               <Route path="/covnt" element={<COVNT />} />
-              <Route path="/dj-kach-ministries" element={<DJKachMinistries />} />
               {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
               <Route path="*" element={<NotFound />} />
             </Routes>

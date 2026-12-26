@@ -1,8 +1,5 @@
 import express from 'express';
-import multer from 'multer';
 import cors from 'cors';
-import fs from 'fs';
-import path from 'path';
 import mysql from 'mysql2/promise';
 import dotenv from 'dotenv';
 import nodemailer from 'nodemailer';
@@ -10,10 +7,7 @@ dotenv.config();
 
 const app = express();
 const PORT = process.env.PORT || 4000;
-const __dirname = path.resolve();
-const UPLOAD_DIR = path.join(__dirname, 'uploads');
 const NOTIFY_EMAIL = process.env.NOTIFY_EMAIL || 'kgroupkenya@gmail.com';
-const ADMIN_TOKEN = process.env.ADMIN_TOKEN || '';
 
 // ---- CORS: the live site, any local dev port, plus anything in CORS_ORIGINS
 const extraOrigins = (process.env.CORS_ORIGINS || '').split(',').map(s => s.trim()).filter(Boolean);
@@ -28,7 +22,6 @@ app.use(cors({
   credentials: true
 }));
 app.use(express.json({ limit: '100kb' }));
-app.use('/uploads', express.static(UPLOAD_DIR));
 
 // ---- helpers
 const escapeHtml = value => String(value ?? '')
@@ -41,47 +34,6 @@ const escapeHtml = value => String(value ?? '')
 const clean = (value, max = 255) => (value == null ? '' : String(value).trim().slice(0, max));
 const isEmail = value => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
 
-// Admin-only routes. If ADMIN_TOKEN is set, callers must send it in the x-admin-token header.
-const requireAdmin = (req, res, next) => {
-  if (!ADMIN_TOKEN) return next();
-  if (req.get('x-admin-token') === ADMIN_TOKEN) return next();
-  return res.status(401).json({ error: 'Unauthorized' });
-};
-
-// ---- Multer setup (audio and video only)
-fs.mkdirSync(UPLOAD_DIR, { recursive: true });
-const storage = multer.diskStorage({
-  destination: (req, file, cb) => cb(null, UPLOAD_DIR),
-  filename: (req, file, cb) => {
-    const uniqueSuffix = Date.now() + '-' + Math.round(Math.random() * 1E9);
-    const safeName = path.basename(file.originalname).replace(/[^\w.\- ()+]/g, '_');
-    cb(null, uniqueSuffix + '-' + safeName);
-  }
-});
-const upload = multer({
-  storage,
-  limits: { fileSize: 500 * 1024 * 1024 },
-  fileFilter: (req, file, cb) => {
-    if (/^(audio|video)\//.test(file.mimetype)) return cb(null, true);
-    cb(new Error('Only audio and video files are allowed'));
-  }
-});
-
-const METADATA_FILE = path.join(__dirname, 'mixes.json');
-
-function readMixes() {
-  if (!fs.existsSync(METADATA_FILE)) return [];
-  try {
-    return JSON.parse(fs.readFileSync(METADATA_FILE, 'utf-8'));
-  } catch (err) {
-    console.error('mixes.json is not valid JSON:', err.message);
-    return [];
-  }
-}
-function writeMixes(mixes) {
-  fs.writeFileSync(METADATA_FILE, JSON.stringify(mixes, null, 2));
-}
-
 // ---- MySQL
 const dbConfig = {
   host: process.env.MYSQL_HOST || 'localhost',
@@ -90,7 +42,10 @@ const dbConfig = {
   password: process.env.MYSQL_PASSWORD || '',
   database: process.env.MYSQL_DATABASE || 'djkach',
 };
-const db = mysql.createPool(dbConfig);
+// Hosted databases such as TiDB require TLS. A database on this computer does not use it.
+dbConfig.ssl = /^(localhost|127\.)/.test(dbConfig.host) ? undefined : { minVersion: 'TLSv1.2', rejectUnauthorized: true };
+// Idle connections are dropped early, before the database or a network gateway cuts them.
+const db = mysql.createPool({ ...dbConfig, connectionLimit: 5, idleTimeout: 60000, enableKeepAlive: true });
 
 // Create the database and tables on start if they are missing.
 async function initDb() {
@@ -131,12 +86,19 @@ async function initDb() {
   }
 }
 
+// Requests wait for the tables, since a serverless function gets no separate start-up step.
+const ready = initDb();
+app.use('/api', (req, res, next) => ready.finally(next));
+
 // ---- Email
 const smtpPort = process.env.SMTP_PORT ? parseInt(process.env.SMTP_PORT, 10) : 465;
 const transporter = nodemailer.createTransport({
   host: process.env.SMTP_HOST || 'smtp.gmail.com',
   port: smtpPort,
   secure: smtpPort === 465,
+  connectionTimeout: 8000,
+  greetingTimeout: 8000,
+  socketTimeout: 10000,
   auth: {
     user: process.env.SMTP_USER,
     pass: process.env.SMTP_PASS,
@@ -167,59 +129,6 @@ app.get('/api/health', async (req, res) => {
   } catch (err) {
     res.status(503).json({ ok: false, database: 'down' });
   }
-});
-
-// Upload endpoint
-app.post('/api/mixes/upload', requireAdmin, upload.single('file'), (req, res) => {
-  const { title, description, category, type, date, duration, size } = req.body;
-  if (!req.file) return res.status(400).json({ error: 'No file uploaded' });
-  const mixes = readMixes();
-  const newMix = {
-    id: Date.now(),
-    title,
-    description,
-    category,
-    type, // 'audio' or 'video'
-    date,
-    duration,
-    size,
-    filename: req.file.filename,
-    originalname: req.file.originalname,
-    url: `/uploads/${req.file.filename}`
-  };
-  mixes.unshift(newMix);
-  writeMixes(mixes);
-  res.json({ success: true, mix: newMix });
-});
-
-// List mixes endpoint
-app.get('/api/mixes', (req, res) => {
-  res.json(readMixes());
-});
-
-// Delete mix endpoint
-app.delete('/api/mixes/:id', requireAdmin, (req, res) => {
-  const id = parseInt(req.params.id, 10);
-  let mixes = readMixes();
-  const mix = mixes.find(m => m.id === id);
-  if (!mix) return res.status(404).json({ error: 'Mix not found' });
-  const filePath = path.join(UPLOAD_DIR, path.basename(mix.filename));
-  if (fs.existsSync(filePath)) {
-    fs.unlinkSync(filePath);
-  }
-  mixes = mixes.filter(m => m.id !== id);
-  writeMixes(mixes);
-  res.json({ success: true });
-});
-
-// Download endpoint for mixes (forces download)
-app.get('/api/mixes/download/:filename', (req, res) => {
-  const filename = path.basename(req.params.filename);
-  const filePath = path.join(UPLOAD_DIR, filename);
-  if (!filePath.startsWith(UPLOAD_DIR + path.sep) || !fs.existsSync(filePath)) {
-    return res.status(404).send('File not found');
-  }
-  res.download(filePath, filename);
 });
 
 // Event booking (Kach Sound Media)
@@ -254,9 +163,7 @@ app.post('/api/contact', async (req, res) => {
     console.error('Booking insert failed:', err.code || err.message);
     return res.status(500).json({ error: 'We could not save your request right now. Please call or WhatsApp us instead.' });
   }
-  res.json({ success: true });
-  // Send email notification in the background
-  sendNotificationEmail(
+  await sendNotificationEmail(
     'New Kach Sound Media Booking',
     `<h2>New Booking (Kach Sound Media)</h2><ul>
       ${row('First Name', firstName)}${row('Last Name', lastName)}${row('Email', email)}${row('Phone', phone)}
@@ -264,6 +171,7 @@ app.post('/api/contact', async (req, res) => {
       ${row('Guests', guests ?? '')}${row('Budget', budget)}${row('Additional Details', message)}
     </ul>`
   ).catch(err => console.error('Email send error:', err.message));
+  res.json({ success: true });
 });
 
 // Enquiry form for the company pages and the contacts page
@@ -290,27 +198,30 @@ app.post('/api/bookings', async (req, res) => {
     console.error('Enquiry insert failed:', err.code || err.message);
     return res.status(500).json({ error: 'We could not save your request right now. Please call or WhatsApp us instead.' });
   }
-  res.json({ success: true });
-  sendNotificationEmail(
+  await sendNotificationEmail(
     `New Company Enquiry: ${companyEnquire}`,
     `<h2>New Company Enquiry</h2><ul>
       ${row('First Name', firstName)}${row('Last Name', lastName)}${row('Email', email)}${row('Phone', phone)}
       ${row('Company Enquire', companyEnquire)}${row('Additional Details', additionalDetails)}
     </ul>`
   ).catch(err => console.error('Email send error:', err.message));
+  res.json({ success: true });
 });
 
-// ---- Error handling (bad JSON, upload errors)
+// ---- Error handling (bad JSON)
 app.use((err, req, res, next) => {
-  if (err instanceof multer.MulterError) return res.status(400).json({ error: err.message });
   if (err.type === 'entity.parse.failed') return res.status(400).json({ error: 'Invalid JSON' });
-  if (err.message === 'Only audio and video files are allowed') return res.status(400).json({ error: err.message });
   console.error(err);
   res.status(500).json({ error: 'Something went wrong' });
 });
 
-initDb().finally(() => {
-  app.listen(PORT, () => {
-    console.log(`Backend server running on port ${PORT}`);
+// Vercel imports the app; anywhere else it listens on a port.
+if (!process.env.VERCEL) {
+  ready.finally(() => {
+    app.listen(PORT, () => {
+      console.log(`Backend server running on port ${PORT}`);
+    });
   });
-});
+}
+
+export default app;

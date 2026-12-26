@@ -89,7 +89,7 @@ const Home = () => {
           <h2 className="mt-4 max-w-2xl font-heading text-3xl font-bold leading-tight text-navy md:text-4xl">
             Brands built to create value for customers and communities.
           </h2>
-          <div className="mt-12 grid gap-px border border-border bg-border sm:grid-cols-2 lg:grid-cols-4">
+          <div className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {portfolio.map((b, i) => {
               const inner = (
                 <>
@@ -119,7 +119,7 @@ const Home = () => {
               );
               const cls = "group relative flex h-full flex-col bg-card p-7 transition-colors";
               return (
-                <div key={b.name} data-aos="fade-up" data-aos-delay={(i % 4) * 70} className="bg-card">
+                <div key={b.name} data-aos="fade-up" data-aos-delay={(i % 4) * 70} className="border border-border bg-card">
                   {b.link ? (
                     <Link to={b.link} className={`${cls} hover:bg-ivory`}>
                       <span className="absolute inset-x-0 top-0 h-0.5 origin-left scale-x-0 bg-gold transition-transform duration-300 group-hover:scale-x-100" />

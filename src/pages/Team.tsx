@@ -35,10 +35,6 @@ const Team = () => (
             <p className="leading-relaxed text-muted-foreground">{about.leadership}</p>
           </div>
         </div>
-
-        <p className="mx-auto mt-8 max-w-5xl text-sm leading-relaxed text-muted-foreground">
-          As the portfolio grows, this page will introduce the group's advisers and the leaders of each brand.
-        </p>
       </section>
 
       <section className="bg-navy px-4 py-14 text-center text-white sm:px-6 lg:px-8">

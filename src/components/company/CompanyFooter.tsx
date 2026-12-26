@@ -37,8 +37,6 @@ const CompanyFooter = () => (
             ["About", "/about"],
             ["Team", "/team"],
             ["CSR", "/csr"],
-            ["Events", "/events"],
-            ["Gallery", "/gallery"],
             ["Contacts", "/contacts"],
           ].map(([label, href]) => (
             <li key={href}><Link to={href} className="text-white/80 hover:text-white">{label}</Link></li>
@@ -74,11 +72,6 @@ const CompanyFooter = () => (
           © {new Date().getFullYear()} K-GROUP KENYA. All rights reserved. | Design by{" "}
           <a href="https://pinchezportfoliodesign.netlify.app/" target="_blank" rel="noopener noreferrer" className="underline hover:text-white">Peter Pinchez</a>
         </p>
-        <div className="flex gap-4">
-          <Link to="/privacy-policy" className="hover:text-white">Privacy Policy</Link>
-          <Link to="/terms-of-service" className="hover:text-white">Terms of Service</Link>
-          <Link to="/booking-terms" className="hover:text-white">Booking Terms</Link>
-        </div>
       </div>
     </div>
   </footer>

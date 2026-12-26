@@ -45,7 +45,6 @@ const About = () => {
             <div className="space-y-5 leading-relaxed text-muted-foreground" data-aos="fade-left">
               <p>{about.intro}</p>
               <p>{about.identity}</p>
-              <p className="border-l-4 border-gold pl-5 font-heading text-lg font-semibold italic text-navy">Faith · Business · Impact</p>
             </div>
           </div>
         </section>

@@ -84,7 +84,6 @@ export const portfolio: Brand[] = [
   { name: "KBR DJ Academy", logo: "/COMPANY LOGOS/KBRACADEMY.jpg", category: "DJ education and skills development", tagline: "Where Passion Meets the Beat.", link: "/kbr-academy" },
   { name: "Links Auto Motors", logo: "/COMPANY LOGOS/LINKSAUTOMOTORS.jpg", category: "Automotive", link: "/links-auto-motors" },
   { name: "COVNT.", category: "Purpose-led apparel and lifestyle", tagline: "Wear Your Purpose.", link: "/covnt" },
-  { name: "DJ KACH Ministries", logo: "/dj-kach/logo-white.png", darkLogo: true, category: "Christian ministry and gospel engagement", tagline: "The Gospel Sound Ambassador.", link: "/dj-kach-ministries" },
 ];
 
 export const links = [

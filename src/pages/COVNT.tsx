@@ -103,11 +103,15 @@ const COVNT = () => {
   const API_BASE = import.meta.env.VITE_API_BASE || "http://localhost:4000";
 
   useEffect(() => {
+    const previousTitle = document.title;
     document.title = "COVNT. | Wear Your Purpose";
     const onScroll = () => setScrolled(window.scrollY > 10);
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
+    return () => {
+      document.title = previousTitle;
+      window.removeEventListener("scroll", onScroll);
+    };
   }, []);
 
   // highlight the nav link for the section in view

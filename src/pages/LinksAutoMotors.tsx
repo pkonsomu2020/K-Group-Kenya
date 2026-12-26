@@ -233,11 +233,15 @@ const LinksAutoMotors = () => {
   const API_BASE = import.meta.env.VITE_API_BASE || "http://localhost:4000";
 
   useEffect(() => {
+    const previousTitle = document.title;
     document.title = "Links Auto Motors | Drive the Future with Confidence";
     const onScroll = () => setScrolled(window.scrollY > 40);
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
+    return () => {
+      document.title = previousTitle;
+      window.removeEventListener("scroll", onScroll);
+    };
   }, []);
 
   useEffect(() => {

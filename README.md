@@ -1,122 +1,42 @@
-# K-GROUP KENYA Website
+# K Group Kenya website
 
-A modern, full-stack web platform for K-GROUP KENYA, a multidisciplinary holding company with subsidiaries in media, automotive, events, education, and digital broadcasting.
+Website for K Group Kenya and its brands: KachSound Media, KBR Radio, KBR TV, Breakout Events,
+Breakout Bible Fellowship, KBR Academy, Links Auto Motors and COVNT.
 
----
+DJ KACH has a separate website: https://dj-kach.netlify.app/
 
-## 🌟 Project Overview
+## Stack
 
-K-GROUP KENYA brings together diverse ventures under one brand, each operating as an independent entity but sharing a commitment to quality, impact, and innovation. This site provides:
-- A dynamic homepage with hero, sectors, core values, and subsidiaries overview
-- Individual pages for each subsidiary (Kach Sound Media, Links Auto Motors, Breakout Events, KBR TV, KBR Radio, Breakout Bible Fellowship, KBR Academy)
-- About, Contact, Gallery, Events, Services, Audio/Video Mixes, and more
-- Modern navigation, dark/light mode, scroll animations, and WhatsApp integration
+- Frontend: Vite, React, TypeScript, Tailwind CSS, shadcn/ui, React Router
+- Backend (`backend/`): Node.js, Express, MySQL, Nodemailer. It saves enquiries and bookings and emails a notification.
 
----
+## Run it locally
 
-## 🚀 Live Demo
-- **Frontend (Netlify):** [https://kgroupkenya.netlify.app/](https://kgroupkenya.netlify.app/)
-- **Backend (Render):** [https://k-group-kenya-22.onrender.com/](https://k-group-kenya-22.onrender.com/)
-
----
-
-## 🏗️ Tech Stack
-
-### Frontend
-- Vite + React + TypeScript
-- Tailwind CSS (custom theming, dark mode)
-- shadcn/ui component library
-- AOS (Animate On Scroll)
-- React Router DOM
-- Query Client (TanStack React Query)
-
-### Backend
-- Node.js + Express
-- MySQL (with connection pool)
-- Multer (file uploads)
-- CORS (Netlify/localhost allowed)
-- dotenv (env config)
-
----
-
-## 📁 Project Structure
-
-```
-K-GROUP KENYA/
-  backend/           # Node.js/Express backend (API, uploads, MySQL)
-  src/               # Frontend source (React, pages, components)
-  public/            # Static assets (logos, favicon, _redirects)
-  ...
-```
-
----
-
-## ✨ Key Features
-- **Homepage:** Hero, sectors, core values, subsidiaries overview
-- **Subsidiary Pages:** Each with logo, banner, overview, services, Facebook link
-- **About Page:** Company story, vision, mission, leadership, timeline
-- **Contact Page:** Form (saves to backend), info, social links
-- **Gallery, Events, Services, Audio/Video Mixes:** Rich, interactive content
-- **Dark/Light Mode:** Toggle, persistent, fully themed
-- **WhatsApp Button:** Floating, direct chat to +254 723 157309
-- **Responsive Design:** Mobile-first, modern UI
-- **SPA Routing:** Netlify `_redirects` for client-side navigation
-
----
-
-## ⚙️ Setup & Development
-
-### Prerequisites
-- Node.js (v18+ recommended)
-- npm or bun
-- MySQL (for backend)
-
-### Frontend
 ```sh
-# Install dependencies
 npm install
-# Start dev server
-npm run dev
-```
+npm run dev          # http://localhost:8080
 
-### Backend
-```sh
 cd backend
 npm install
-# Create a .env file with your MySQL credentials
-cp .env.example .env
-# Start backend
-npm run dev
+cp .env.example .env # fill in MySQL and email settings
+npm run dev          # http://localhost:4000
 ```
 
-### Environment Variables
-- **Frontend:**
-  - `VITE_API_URL` (e.g. your Render backend URL)
-- **Backend:**
-  - `MYSQL_HOST`, `MYSQL_USER`, `MYSQL_PASSWORD`, `MYSQL_DATABASE`
+## Settings
 
----
+- Frontend: `VITE_API_BASE`, the backend address without a trailing slash. Live builds take it from `.env.production`; a value set on the host overrides it.
+- Backend: see `backend/.env.example`. Add the website address to `CORS_ORIGINS` when it changes.
 
-## 🛠️ Deployment
+## Where to edit content
 
-### Frontend
-- Deploy to Netlify. Ensure `public/_redirects` exists for SPA routing.
-- Set `VITE_API_URL` in Netlify environment variables.
+- Group pages: `src/data/group.ts`
+- Brand pages: `src/data/companyPages.ts` and `src/data/subsidiaries.ts`
 
-### Backend
-- Deploy to Render as a Web Service.
-- Set environment variables for MySQL.
-- CORS is configured for Netlify and localhost.
+## Hosting on Vercel
 
----
+Make two Vercel projects from this repository:
 
-## 🗺️ Navigation
-- Home
-- About
-- Subsidiaries (dropdown: Kach Sound Media, Links Auto Motors, Breakout Events, KBR TV, KBR Radio, Breakout Bible Fellowship, KBR Academy)
-- Events, Services, Audio Mixes, Video Mixes, Gallery, Contacts
+1. **Website**: root directory `.` (`vercel.json` sets it up).
+2. **Backend**: root directory `backend`. Set the `MYSQL_*` and `SMTP_*` variables, and `CORS_ORIGINS` to the website's address.
 
----
-
-## 📝 License
-This project is for K-GROUP KENYA. All rights reserved.
+Then put the backend's address in `.env.production` and redeploy the website.

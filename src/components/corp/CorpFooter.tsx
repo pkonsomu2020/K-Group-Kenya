@@ -50,18 +50,12 @@ const CorpFooter = () => (
           <li><a href={`tel:+${GROUP_PHONE_INTL}`} className="flex items-center gap-2 hover:text-white"><Phone className="h-4 w-4 shrink-0 text-gold" /> {GROUP_PHONE}</a></li>
           <li><a href={`mailto:${GROUP.email}`} className="flex items-center gap-2 hover:text-white"><Mail className="h-4 w-4 shrink-0 text-gold" /> {GROUP.email}</a></li>
         </ul>
-        <p className="mt-5 text-xs italic text-gold">Faith · Business · Impact</p>
       </div>
     </div>
 
     <div className="border-t border-white/10">
       <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-3 px-4 py-5 text-xs text-white/50 sm:px-6 md:flex-row lg:px-8">
         <p>© {new Date().getFullYear()} {GROUP.name}. All rights reserved.</p>
-        <div className="flex gap-5">
-          <Link to="/privacy-policy" className="hover:text-white">Privacy Policy</Link>
-          <Link to="/terms-of-service" className="hover:text-white">Terms of Service</Link>
-          <Link to="/booking-terms" className="hover:text-white">Booking Terms</Link>
-        </div>
       </div>
     </div>
   </footer>
